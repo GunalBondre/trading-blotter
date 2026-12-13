@@ -1,0 +1,60 @@
+name: trading-blotter
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: blotter
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-blotter}
+      POSTGRES_DB: blotter
+    ports:
+      # 5433 on the host so it does not collide with a local Postgres.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # -h forces TCP: the temporary server used during first-time init only
+      # listens on the unix socket, and must not count as ready.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U blotter -d blotter"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://blotter:${POSTGRES_PASSWORD:-blotter}@db:5432/blotter
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - ./api/app:/srv/api/app:ro
+      - ./db:/srv/db:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: ./web
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:5173"
+    volumes:
+      - ./web/src:/srv/web/src:ro
+      - ./web/index.html:/srv/web/index.html:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

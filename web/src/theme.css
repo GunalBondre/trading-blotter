@@ -1,0 +1,113 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #0b0e11;
+  --bg-raised: #12171c;
+  --border: #232b33;
+  --text: #d5dbe1;
+  --text-dim: #7d8894;
+  --accent: #e8b339;
+  --buy: #3fb6f0;
+  --sell: #f0655a;
+  --ok: #3ecf7a;
+
+  font:
+    12px/1.4 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.layout {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.status {
+  text-transform: uppercase;
+}
+
+.status-open {
+  color: var(--ok);
+}
+
+.status-connecting {
+  color: var(--accent);
+}
+
+.status-closed {
+  color: var(--sell);
+}
+
+main {
+  min-height: 0;
+}
+
+.grid {
+  height: 100%;
+  overflow: auto;
+}
+
+.grid:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.grid-row {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  border-bottom: 1px solid var(--border);
+}
+
+.grid-header {
+  position: sticky;
+  top: 0;
+  background: var(--bg-raised);
+  color: var(--text-dim);
+}
+
+.grid-cell {
+  flex: none;
+  padding: 2px 8px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.align-right {
+  text-align: right;
+}
+
+.grid-empty {
+  padding: 8px;
+  color: var(--text-dim);
+}
